@@ -1,0 +1,127 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ai-assistant
+
+  profiles:
+    active: dev
+
+  # MySQL 配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/ai_assistant?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      connection-timeout: 30000
+
+  jackson:
+    time-zone: Asia/Shanghai
+
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  # MongoDB 配置
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/ai_assistant
+
+  # Redis 配置
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    timeout: 3000ms
+    lettuce:
+      pool:
+        max-active: 16
+        max-idle: 8
+        min-idle: 4
+        max-wait: -1ms
+
+  # Flyway 配置
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
+
+  # 文件上传限制
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+
+  # Spring AI 配置
+  ai:
+    openai:
+      api-key: ${AI_API_KEY:}
+      base-url: ${AI_BASE_URL:https://qianfan.baidubce.com/anthropic/coding}
+
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.autoconfigure.openai.OpenAiAutoConfiguration
+
+# Sa-Token 配置
+sa-token:
+  token-name: Authorization
+  token-prefix: Bearer
+  timeout: 604800
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: false
+  jwt-secret-key: ai-assistant-jwt-secret-key-change-in-production
+
+# Actuator 配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# 应用自定义配置
+app:
+  ai:
+    models:
+      deepseek-pro:
+        model: deepseek-v4-pro
+        api-key: ${DEEPSEEK_PRO_KEY:}
+        base-url: ${DEEPSEEK_PRO_URL:https://qianfan.baidubce.com/anthropic/coding}
+      glm-51:
+        model: glm-5.1
+        api-key: ${GLM_51_KEY:}
+        base-url: ${GLM_51_URL:https://qianfan.baidubce.com/anthropic/coding}
+      glm-5:
+        model: glm-5
+        api-key: ${GLM_5_KEY:}
+        base-url: ${GLM_5_URL:https://qianfan.baidubce.com/anthropic/coding}
+      flash:
+        model: deepseek-v4-flash
+        api-key: ${AI_API_KEY}
+        base-url: ${AI_BASE_URL:https://qianfan.baidubce.com/anthropic/coding}
+  rate-limit:
+    max-requests: 60
+    window-seconds: 60
+
+logging:
+  level:
+    com.aiassistant: INFO
+    org.springframework.web: INFO

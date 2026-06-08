@@ -1,0 +1,50 @@
+# Java
+target/
+*.class
+*.jar
+*.war
+*.nar
+*.log
+*.tmp
+*.swp
+*.iml
+hs_err_pid*
+replay_pid*
+
+# Maven
+log/
+*.log.*
+target/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.settings/
+.project
+.classpath
+.factorypath
+.springBeans
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Docker
+docker-compose.override.yml
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# Build
+build/
+out/

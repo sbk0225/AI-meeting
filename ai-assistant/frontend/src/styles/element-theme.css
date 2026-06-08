@@ -1,0 +1,325 @@
+/* Element Plus 主题覆盖 —— 腾讯会议风格 v2.0 */
+:root {
+  /* ===== 主色系统 ===== */
+  --el-color-primary: #0066FF;
+  --el-color-primary-light-3: #3385FF;
+  --el-color-primary-light-5: #66A3FF;
+  --el-color-primary-light-7: #99C2FF;
+  --el-color-primary-light-8: #B3D1FF;
+  --el-color-primary-light-9: #CCE0FF;
+  --el-color-primary-dark-2: #0052CC;
+
+  /* ===== 语义色 ===== */
+  --el-color-success: #00C853;
+  --el-color-warning: #FF8C00;
+  --el-color-danger: #F44336;
+  --el-color-info: #909399;
+
+  /* ===== 中性色 ===== */
+  --text-primary: #1A1A1A;
+  --text-regular: #666666;
+  --text-secondary: #999999;
+  --text-placeholder: #C0C4CC;
+  --border-color: #E5E5E5;
+  --bg-page: #F0F2F5;
+  --bg-white: #FFFFFF;
+
+  /* ===== 浅色侧栏 ===== */
+  --sidebar-bg: #FFFFFF;
+  --sidebar-text: #666666;
+  --sidebar-text-active: #0066FF;
+  --sidebar-item-hover: #F5F7FA;
+  --sidebar-item-active: rgba(0, 102, 255, 0.08);
+  --sidebar-width: 220px;
+  --sidebar-collapsed-width: 64px;
+
+  /* ===== 顶栏 ===== */
+  --topbar-height: 56px;
+
+  /* ===== 圆角 ===== */
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 20px;
+
+  /* ===== 阴影 ===== */
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --shadow-card-hover: 0 4px 20px rgba(0, 0, 0, 0.12);
+  --shadow-dropdown: 0 6px 16px rgba(0, 0, 0, 0.12);
+
+  /* ===== 排版 ===== */
+  --el-font-family: system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+  --el-font-size-base: 14px;
+  --el-font-size-large: 16px;
+  --el-font-size-extra-large: 18px;
+}
+
+/* ===== 全局重置 ===== */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  width: 100%;
+  font-family: var(--el-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: var(--el-font-size-base);
+  line-height: 1.5;
+}
+
+/* ===== 滚动条美化 ===== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C0C4CC;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #909399;
+}
+
+/* ===== 过渡动画 ===== */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-enter-active,
+.slide-leave-active {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.slide-enter-from {
+  transform: translateX(20px);
+  opacity: 0;
+}
+.slide-leave-to {
+  transform: translateX(-20px);
+  opacity: 0;
+}
+
+/* ===== ElCard 增强 ===== */
+.el-card {
+  border: none !important;
+  box-shadow: var(--shadow-card) !important;
+  border-radius: var(--el-border-radius-base) !important;
+  transition: box-shadow 0.25s ease;
+}
+
+.el-card:hover {
+  box-shadow: var(--shadow-card-hover) !important;
+}
+
+/* ===== 统计卡片通用样式 ===== */
+.stat-card {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-card .stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.stat-card .stat-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-card .stat-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.stat-card .stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.stat-card .stat-trend {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.stat-card .stat-trend.up { color: var(--el-color-success); }
+.stat-card .stat-trend.down { color: var(--el-color-danger); }
+
+/* ===== 快捷入口卡片 ===== */
+.quick-card {
+  padding: 24px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+  user-select: none;
+}
+
+.quick-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover) !important;
+}
+
+.quick-card .quick-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin-bottom: 16px;
+}
+
+.quick-card h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.quick-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ===== Element Plus 组件覆盖 ===== */
+.el-button--primary {
+  --el-button-bg-color: #0066FF;
+  --el-button-border-color: #0066FF;
+  --el-button-hover-bg-color: #0052CC;
+  --el-button-hover-border-color: #0052CC;
+  --el-button-active-bg-color: #0047B3;
+  --el-button-active-border-color: #0047B3;
+}
+
+.el-input__wrapper {
+  box-shadow: 0 0 0 1px var(--border-color) inset !important;
+}
+
+.el-input__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--el-color-primary-light-5) inset !important;
+}
+
+.el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px var(--el-color-primary) inset !important;
+}
+
+.el-textarea__wrapper {
+  box-shadow: 0 0 0 2px #c0c4cc inset !important;
+  border-radius: 24px !important;
+}
+
+.el-textarea__wrapper:hover {
+  box-shadow: 0 0 0 2px var(--el-color-primary-light-5) inset !important;
+}
+
+.el-textarea__wrapper.is-focus {
+  box-shadow: 0 0 0 2px var(--el-color-primary) inset !important;
+}
+
+/* ===== 滚动容器 ===== */
+.scroll-container {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ===== 状态标签 ===== */
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: var(--el-border-radius-round);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-tag.active { background: #E8F5E9; color: #2E7D32; }
+.status-tag.idle { background: #FFF3E0; color: #E65100; }
+.status-tag.busy { background: #FFEBEE; color: #C62828; }
+
+/* ===== 分割线 ===== */
+.section-divider {
+  margin: 24px 0;
+  border: none;
+  height: 1px;
+  background: var(--border-color);
+}
+
+/* Auth 页面原有样式保留 */
+.auth-card {
+  border-radius: 12px !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08) !important;
+}
+
+.auth-card .el-input__wrapper {
+  height: 48px;
+  font-size: 15px;
+}
+
+.auth-card .el-button--large {
+  height: 48px;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+.auth-tabs .el-tabs__nav-wrap::after {
+  height: 1px;
+  background-color: #E5E5E5;
+}
+
+.auth-tabs .el-tabs__item {
+  font-size: 16px;
+  font-weight: 500;
+  padding: 0 24px;
+  height: 48px;
+  line-height: 48px;
+}
+
+.auth-tabs .el-tabs__item.is-active {
+  color: #0066FF;
+  font-weight: 600;
+}
+
+.auth-tabs .el-tabs__active-bar {
+  height: 3px;
+  background-color: #0066FF;
+}
+
+.auth-tabs .el-tabs__header {
+  margin-bottom: 8px;
+}

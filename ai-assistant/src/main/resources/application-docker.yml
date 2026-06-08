@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:mysql://ai-mysql:3306/ai_assistant?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
+
+  data:
+    mongodb:
+      uri: mongodb://ai-mongodb:27017/ai_assistant
+
+  redis:
+    host: ai-redis
+    port: 6379

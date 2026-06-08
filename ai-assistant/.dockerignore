@@ -1,0 +1,51 @@
+# Java
+*.class
+*.jar
+*.war
+*.nar
+
+# Maven
+log/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.settings/
+.project
+.classpath
+.factorypath
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile*
+.dockerignore
+docker-compose.override.yml
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# Build
+build/
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Node (frontend)
+node_modules/
+dist/
+
+# Coverage
+coverage/
