@@ -1,5 +1,29 @@
-# Vue 3 + Vite
+# 前端 - 面试辅助助手
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Vue 3 + Vite 前端项目。
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## 本地开发
+
+```bash
+npm install
+npm run dev
+```
+
+前端运行在 `http://localhost:3000`，API 自动代理到 `http://localhost:8080`。
+
+## Docker 构建
+
+```bash
+# 构建镜像
+docker build -t ai-frontend .
+
+# 运行容器
+docker run -p 3000:80 ai-frontend
+```
+
+## 访问地址
+
+| 环境 | 地址 |
+|------|------|
+| 前端页面 | http://localhost:3000 |
+| API 代理 | 自动转发到后端 8080 |

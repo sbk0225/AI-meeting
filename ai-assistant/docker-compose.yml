@@ -3,7 +3,7 @@ services:
     image: mysql:8.0
     container_name: ai-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
       MYSQL_DATABASE: ai_assistant
       MYSQL_CHARACTER_SET_SERVER: utf8mb4
       MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
@@ -58,9 +58,11 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_PROFILES_ACTIVE=docker
       - AI_API_KEY=${AI_API_KEY}
-      - AI_BASE_URL=https://qianfan.baidubce.com/anthropic/coding
+      - AI_BASE_URL=${AI_BASE_URL:-https://qianfan.baidubce.com/anthropic/coding}
+      - MYSQL_USERNAME=root
+      - MYSQL_PASSWORD=${MYSQL_ROOT_PASSWORD:-root}
     depends_on:
       mysql:
         condition: service_healthy
@@ -68,6 +70,18 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    networks:
+      - ai-network
+
+  ai-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ai-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - ai-server
     networks:
       - ai-network
 

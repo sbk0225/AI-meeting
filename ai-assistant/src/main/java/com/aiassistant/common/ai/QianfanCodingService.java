@@ -3,6 +3,7 @@ package com.aiassistant.common.ai;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.netty.channel.ChannelOption;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
@@ -25,6 +26,14 @@ public class QianfanCodingService {
 
     @Value("${AI_API_KEY:}")
     private String apiKey;
+
+    @PostConstruct
+    void validateApiKey() {
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException("AI_API_KEY 未配置，请在环境变量或配置文件中设置");
+        }
+        log.info("QianfanCodingService 初始化完成，API Key 已配置");
+    }
 
     public QianfanCodingService(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;

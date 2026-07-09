@@ -17,6 +17,8 @@ export const useInterviewStore = defineStore('interview', () => {
 
   // 历史记录
   const historyList = ref([])
+  const historyPage = ref(1)
+  const historyHasMore = ref(true)
 
   // 对话消息
   const messages = ref([])
@@ -115,7 +117,7 @@ export const useInterviewStore = defineStore('interview', () => {
       const data = await interviewApi.createSession(resumeId, positionCode)
       session.value = data
       currentRound.value = data.current_question || null
-      fetchHistory()
+      fetchHistory(1)
       return data
     } finally {
       loading.value = false
@@ -141,7 +143,7 @@ export const useInterviewStore = defineStore('interview', () => {
       const data = await interviewApi.submitAnswer(session.value.session_id, answer)
       session.value = data
       currentRound.value = data.current_question || null
-      fetchHistory()
+      fetchHistory(1)
       return data
     } finally {
       submitting.value = false
@@ -155,18 +157,25 @@ export const useInterviewStore = defineStore('interview', () => {
       const data = await interviewApi.submitFollowUp(session.value.session_id, answer)
       session.value = data
       currentRound.value = data.current_question || null
-      fetchHistory()
+      fetchHistory(1)
       return data
     } finally {
       submitting.value = false
     }
   }
 
-  async function fetchHistory(page = 1) {
+  async function fetchHistory(page = 1, append = false) {
     loading.value = true
     try {
       const result = await interviewApi.listSessions(page)
-      historyList.value = result.items || []
+      const items = result.items || []
+      if (append) {
+        historyList.value = [...historyList.value, ...items]
+      } else {
+        historyList.value = items
+      }
+      historyPage.value = page
+      historyHasMore.value = items.length >= 20
     } finally {
       loading.value = false
     }
@@ -214,6 +223,8 @@ export const useInterviewStore = defineStore('interview', () => {
     loading,
     submitting,
     historyList,
+    historyPage,
+    historyHasMore,
     messages,
 
     // 计算属性

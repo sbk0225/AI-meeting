@@ -9,16 +9,25 @@ export const useChatStore = defineStore('chat', () => {
   const loading = ref(false)
   const sending = ref(false)
   const activeSessionId = ref(null)
+  const sessionsPage = ref(1)
+  const sessionsHasMore = ref(true)
 
   const currentTitle = computed(() => {
     return currentSession.value?.title || '新对话'
   })
 
-  async function fetchSessions() {
+  async function fetchSessions(page = 1, append = false) {
     loading.value = true
     try {
-      const data = await chatApi.getSessions()
-      sessions.value = data.items || []
+      const data = await chatApi.getSessions(page)
+      const items = data.items || []
+      if (append) {
+        sessions.value = [...sessions.value, ...items]
+      } else {
+        sessions.value = items
+      }
+      sessionsPage.value = page
+      sessionsHasMore.value = items.length >= 20
     } finally {
       loading.value = false
     }
@@ -32,8 +41,6 @@ export const useChatStore = defineStore('chat', () => {
         session_id: data.session_id,
         title: data.title,
         type: data.type,
-        message_count: 0,
-        last_message: null,
       }
       sessions.value.unshift(newSession)
       await selectSession(data.session_id)
@@ -74,6 +81,8 @@ export const useChatStore = defineStore('chat', () => {
     activeSessionId.value = null
   }
 
+  let activeAbortController = null
+
   async function sendMessage(content) {
     if (!activeSessionId.value) return
 
@@ -89,8 +98,10 @@ export const useChatStore = defineStore('chat', () => {
     messages.value.push(assistantMsg)
     const aiIdx = messages.value.length - 1
 
+    activeAbortController = new AbortController()
+
     try {
-      const response = await chatApi.sendMessageStream(sessionId, content)
+      const response = await chatApi.sendMessageStream(sessionId, content, 'deepseek-v4-flash', activeAbortController.signal)
 
       if (!response.ok) {
         throw new Error(`请求失败: ${response.status}`)
@@ -112,7 +123,7 @@ export const useChatStore = defineStore('chat', () => {
 
         for (const line of lines) {
           if (line.startsWith('data:')) {
-            const chunk = line.slice(5).trim()
+            const chunk = line.slice(5)
             if (chunk && chunk !== '[DONE]') {
               fullContent += chunk
               messages.value[aiIdx] = { ...messages.value[aiIdx], content: fullContent }
@@ -125,12 +136,11 @@ export const useChatStore = defineStore('chat', () => {
       messages.value[aiIdx] = { ...messages.value[aiIdx], content: fullContent }
 
       // 刷新会话列表（更新标题和时间）
-      await fetchSessions()
+      await fetchSessions(1)
       // 更新本地会话的 title
       const s = sessions.value.find(s => s.session_id === sessionId)
       if (s && currentSession.value) {
         s.title = currentSession.value.title
-        s.message_count = currentSession.value.messages?.length || 0
       }
     } catch (e) {
       // 移除占位消息
@@ -138,6 +148,14 @@ export const useChatStore = defineStore('chat', () => {
       throw e
     } finally {
       sending.value = false
+      activeAbortController = null
+    }
+  }
+
+  function cancelStream() {
+    if (activeAbortController) {
+      activeAbortController.abort()
+      activeAbortController = null
     }
   }
 
@@ -155,6 +173,8 @@ export const useChatStore = defineStore('chat', () => {
     loading,
     sending,
     activeSessionId,
+    sessionsPage,
+    sessionsHasMore,
     currentTitle,
     fetchSessions,
     createSession,
@@ -162,6 +182,7 @@ export const useChatStore = defineStore('chat', () => {
     deleteSession,
     deleteAllSessions,
     sendMessage,
+    cancelStream,
     reset,
   }
 })

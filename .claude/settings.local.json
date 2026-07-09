@@ -53,7 +53,13 @@
       "Bash(pip show *)",
       "Bash(uv pip *)",
       "Bash(git remote *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)",
+      "Bash(chmod +x *)",
+      "Bash(ls D:\\\\\\\\SSM\\\\\\\\repository\\\\\\\\AI-meeting\\\\\\\\ai-assistant\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\aiassistant\\\\\\\\interview\\\\\\\\service\\\\\\\\ *)",
+      "Bash(python3 *)",
+      "Bash(markitdown *)"
     ]
   }
 }

@@ -3,19 +3,21 @@ import { ref } from 'vue'
 import { authApi } from '../services/api'
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref(localStorage.getItem('token') || '')
-  const user = ref(JSON.parse(localStorage.getItem('user') || 'null'))
+  const user = ref(JSON.parse(sessionStorage.getItem('user') || 'null'))
+  const initialized = ref(false)
 
-  function setAuth(newToken, newUser) {
-    token.value = newToken
+  function setUser(newUser) {
     user.value = newUser
-    localStorage.setItem('token', newToken)
-    localStorage.setItem('user', JSON.stringify(newUser))
+    if (newUser) {
+      sessionStorage.setItem('user', JSON.stringify(newUser))
+    } else {
+      sessionStorage.removeItem('user')
+    }
   }
 
   async function login(account, password) {
     const result = await authApi.login(account, password)
-    setAuth(result.token, result.user)
+    setUser(result.user)
     return result
   }
 
@@ -27,14 +29,24 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await authApi.logout()
     } finally {
-      token.value = ''
-      user.value = null
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
+      setUser(null)
     }
   }
 
-  const isLoggedIn = () => !!token.value
+  async function checkAuth() {
+    try {
+      const result = await authApi.me()
+      setUser(result)
+      initialized.value = true
+      return true
+    } catch {
+      setUser(null)
+      initialized.value = true
+      return false
+    }
+  }
 
-  return { token, user, login, register, logout, isLoggedIn }
+  const isLoggedIn = () => !!user.value
+
+  return { user, initialized, login, register, logout, checkAuth, isLoggedIn }
 })

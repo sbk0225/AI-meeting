@@ -60,6 +60,13 @@ public class AuthController {
         return ApiResponse.success(null);
     }
 
+    @Operation(summary = "获取当前登录用户信息")
+    @GetMapping("/me")
+    public ApiResponse<Map<String, Object>> me() {
+        Map<String, Object> result = authService.getCurrentUser();
+        return ApiResponse.success(result);
+    }
+
     @Data
     public static class RegisterRequest {
         @NotBlank(message = "用户名不能为空")

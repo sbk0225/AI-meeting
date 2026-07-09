@@ -11,8 +11,8 @@ spring:
   # MySQL 配置
   datasource:
     url: jdbc:mysql://localhost:3306/ai_assistant?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
-    username: root
-    password: root
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       minimum-idle: 5
@@ -65,27 +65,23 @@ spring:
       max-file-size: 50MB
       max-request-size: 100MB
 
-  # Spring AI 配置
-  ai:
-    openai:
-      api-key: ${AI_API_KEY:}
-      base-url: ${AI_BASE_URL:https://qianfan.baidubce.com/anthropic/coding}
-
-  autoconfigure:
-    exclude:
-      - org.springframework.ai.autoconfigure.openai.OpenAiAutoConfiguration
+  # Spring AI 配置 (已移除，统一使用 QianfanCodingService)
 
 # Sa-Token 配置
 sa-token:
-  token-name: Authorization
-  token-prefix: Bearer
+  token-name: satoken
   timeout: 604800
   active-timeout: -1
   is-concurrent: true
   is-share: false
   token-style: uuid
   is-log: false
-  jwt-secret-key: ai-assistant-jwt-secret-key-change-in-production
+  is-read-cookie: true
+  is-read-header: false
+  is-write-cookie: true
+  cookie-http-only: true
+  cookie-secure: ${SA_TOKEN_COOKIE_SECURE:false}
+  cookie-same-site: lax
 
 # Actuator 配置
 management:

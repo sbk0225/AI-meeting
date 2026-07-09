@@ -9,7 +9,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -40,23 +40,28 @@ public class ChatService {
         return conversation;
     }
 
-    public Flux<String> sendMessage(String sessionId, Long userId, String content, String model) {
+    public Mono<String> sendMessage(String sessionId, Long userId, String content, String model) {
         Conversation conversation = mongoTemplate.findOne(
                 Query.query(Criteria.where("sessionId").is(sessionId)
                         .and("userId").is(userId)),
                 Conversation.class);
 
         if (conversation == null) {
-            return Flux.error(new IllegalArgumentException("会话不存在"));
+            return Mono.error(new IllegalArgumentException("会话不存在"));
         }
 
-        // 保存用户消息
+        // 先持久化用户消息（确保不丢失），再构建 prompt
         Conversation.Message userMsg = new Conversation.Message();
         userMsg.setRole("user");
         userMsg.setContent(content);
         userMsg.setTimestamp(LocalDateTime.now());
         conversation.getMessages().add(userMsg);
-        // 先保存用户消息，防止 AI 调用失败时数据丢失
+        conversation.setUpdatedAt(LocalDateTime.now());
+        if (conversation.getMessages().size() == 1) {
+            conversation.setTitle(content.length() > 30
+                    ? content.substring(0, 30) + "..."
+                    : content);
+        }
         mongoTemplate.save(conversation);
 
         // 构建 prompt（包含历史消息）
@@ -68,35 +73,28 @@ public class ChatService {
             promptBuilder.append(msg.getRole()).append(": ").append(msg.getContent()).append("\n");
         }
 
-        // 通过 AI 服务获取回复（非流式，避免 Claude thinking 块解析问题）
+        // 通过 AI 服务获取回复
         String modelName = model != null ? model : "deepseek-v4-flash";
-        return Flux.create(sink -> {
-            try {
-                String response = aiService.chat(modelName, promptBuilder.toString());
-                sink.next(response);
+        return Mono.fromCallable(() -> {
+            String response = aiService.chat(modelName, promptBuilder.toString());
 
-                // 保存 assistant 回复
-                Conversation.Message assistantMsg = new Conversation.Message();
-                assistantMsg.setRole("assistant");
-                assistantMsg.setContent(response);
-                assistantMsg.setModel(modelName);
-                assistantMsg.setTimestamp(LocalDateTime.now());
-                conversation.getMessages().add(assistantMsg);
-                conversation.setUpdatedAt(LocalDateTime.now());
-                if (conversation.getMessages().size() == 2) {
-                    conversation.setTitle(content.length() > 30
-                            ? content.substring(0, 30) + "..."
-                            : content);
-                }
-                conversation.setTotalTokens(conversation.getTotalTokens()
-                        + estimateTokens(promptBuilder.toString())
-                        + estimateTokens(response));
-                mongoTemplate.save(conversation);
-                sink.complete();
-            } catch (Exception e) {
-                log.error("AI 对话失败: sessionId={}, error={}", sessionId, e.getMessage());
-                sink.error(e);
-            }
+            Conversation latest = mongoTemplate.findOne(
+                    Query.query(Criteria.where("sessionId").is(sessionId)
+                            .and("userId").is(userId)),
+                    Conversation.class);
+
+            Conversation.Message assistantMsg = new Conversation.Message();
+            assistantMsg.setRole("assistant");
+            assistantMsg.setContent(response);
+            assistantMsg.setModel(modelName);
+            assistantMsg.setTimestamp(LocalDateTime.now());
+            latest.getMessages().add(assistantMsg);
+            latest.setUpdatedAt(LocalDateTime.now());
+            latest.setTotalTokens(latest.getTotalTokens()
+                    + estimateTokens(promptBuilder.toString())
+                    + estimateTokens(response));
+            mongoTemplate.save(latest);
+            return response;
         });
     }
 
@@ -106,9 +104,17 @@ public class ChatService {
                 .with(org.springframework.data.domain.Sort.by(
                         org.springframework.data.domain.Sort.Direction.DESC, "updatedAt"))
                 .skip((long) (page - 1) * size)
-                .limit(size);
+                .limit(size)
+                .fields().exclude("messages");
 
         return mongoTemplate.find(query, Conversation.class);
+    }
+
+    public long countUserSessions(Long userId) {
+        return mongoTemplate.count(
+                Query.query(Criteria.where("userId").is(userId)
+                        .and("status").ne("deleted")),
+                Conversation.class);
     }
 
     public Conversation getSession(String sessionId, Long userId) {

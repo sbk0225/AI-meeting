@@ -45,6 +45,9 @@ function navigate(path) {
 }
 
 function navigateToChat(sessionId) {
+  if (sessionId) {
+    chatStore.selectSession(sessionId)
+  }
   router.push('/chat')
 }
 
@@ -122,6 +125,17 @@ function statusLabel(status) {
   if (status === 'completed') return '已完成'
   if (status === 'in_progress') return '进行中'
   return '未开始'
+}
+
+function handleHistoryScroll(e) {
+  const el = e.target
+  if (el.scrollHeight - el.scrollTop - el.clientHeight < 50) {
+    if (historyTab.value === 'interview' && interviewStore.historyHasMore && !interviewStore.loading) {
+      interviewStore.fetchHistory(interviewStore.historyPage + 1, true)
+    } else if (historyTab.value === 'chat' && chatStore.sessionsHasMore && !chatStore.loading) {
+      chatStore.fetchSessions(chatStore.sessionsPage + 1, true)
+    }
+  }
 }
 
 onMounted(() => {
@@ -210,13 +224,14 @@ onUnmounted(() => {
             @click="historyTab = 'interview'"
           >面试</span>
         </div>
-        <div class="history-list">
+        <div class="history-list" @scroll="handleHistoryScroll">
           <!-- 对话历史 -->
           <template v-if="historyTab === 'chat'">
             <div
               v-for="item in chatHistory"
               :key="item.session_id"
               class="history-item"
+              :class="{ active: chatStore.activeSessionId === item.session_id }"
               @click="navigateToChat(item.session_id)"
             >
               <div class="history-item-title">{{ item.title }}</div>
@@ -454,6 +469,10 @@ onUnmounted(() => {
 
 .history-item:hover {
   background: var(--sidebar-item-hover);
+}
+
+.history-item.active {
+  background: var(--sidebar-item-active);
 }
 
 .history-item-title {

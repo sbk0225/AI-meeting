@@ -27,15 +27,13 @@ export const chatApi = {
   },
 
   /** 发送消息（SSE 流式）— 直接返回 Response 对象 */
-  sendMessageStream(sessionId, content, model = 'deepseek-v4-flash') {
-    const token = localStorage.getItem('token')
+  sendMessageStream(sessionId, content, model = 'deepseek-v4-flash', signal) {
     return fetch(`/api/v1/chat/sessions/${sessionId}/messages`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': token ? `Bearer ${token}` : '',
-      },
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ content, model }),
+      signal,
     })
   },
 }

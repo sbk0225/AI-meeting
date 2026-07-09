@@ -128,7 +128,7 @@ public class InterviewController {
         result.put("difficulty", session.getDifficulty());
 
         InterviewRound currentRound = interviewService.getCurrentRound(session);
-        if (currentRound != null && !"completed".equals(session.getStatus())) {
+        if (currentRound != null) {
             Map<String, Object> questionInfo = new HashMap<>();
             questionInfo.put("round_number", currentRound.getRoundNumber());
             questionInfo.put("question", currentRound.getQuestion());
@@ -160,6 +160,18 @@ public class InterviewController {
             }
 
             result.put("current_question", questionInfo);
+        }
+
+        // 面试完成时，最后一轮 currentRound 为 null，需要返回最后一轮的评价供前端展示
+        if ("completed".equals(session.getStatus()) && currentRound == null
+                && session.getRounds() != null && !session.getRounds().isEmpty()) {
+            InterviewRound lastRound = session.getRounds().get(session.getRounds().size() - 1);
+            Map<String, Object> lastEvalInfo = new HashMap<>();
+            String lastEval = lastRound.getFollowUpEvaluation() != null
+                    ? lastRound.getFollowUpEvaluation()
+                    : lastRound.getAiEvaluation();
+            lastEvalInfo.put("prev_ai_evaluation", lastEval);
+            result.put("current_question", lastEvalInfo);
         }
 
         if ("completed".equals(session.getStatus()) && session.getResult() != null) {

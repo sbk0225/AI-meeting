@@ -194,12 +194,12 @@ public class ResumeService {
         if (response.contains("```json")) {
             int start = response.indexOf("```json") + 7;
             int end = response.indexOf("```", start);
-            return response.substring(start, end).trim();
+            if (end > start) return response.substring(start, end).trim();
         }
         if (response.contains("```")) {
             int start = response.indexOf("```") + 3;
             int end = response.indexOf("```", start);
-            return response.substring(start, end).trim();
+            if (end > start) return response.substring(start, end).trim();
         }
         int start = response.indexOf('{');
         int end = response.lastIndexOf('}');

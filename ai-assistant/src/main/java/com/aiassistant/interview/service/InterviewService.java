@@ -8,6 +8,7 @@ import com.aiassistant.interview.repository.ResumeRepository;
 import com.aiassistant.interview.service.InterviewAIService.AnswerEvaluation;
 import com.aiassistant.interview.service.InterviewAIService.QuestionCandidate;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.OptimisticLockingFailureException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -32,20 +33,13 @@ public class InterviewService {
     private final QuestionBankRepository questionBankRepository;
     private final InterviewSessionRepository sessionRepository;
     private final InterviewAIService interviewAIService;
-    private final ResumeService resumeService;
 
     public InterviewSession createSession(Long userId, String resumeId, String positionCode) {
         Resume resume = resumeRepository.findByIdAndUserId(resumeId, userId)
                 .orElseThrow(() -> new IllegalArgumentException("简历不存在"));
 
         if (resume.getParsed() == null) {
-            try {
-                resumeService.parseWithAI(resume);
-                resume = resumeRepository.findById(resumeId).orElseThrow();
-            } catch (Exception e) {
-                log.error("简历AI解析失败: resumeId={}, error={}", resumeId, e.getMessage());
-                throw new IllegalArgumentException("简历解析失败，请确认简历内容有效后重试");
-            }
+            throw new IllegalArgumentException("简历尚未解析，请先解析简历");
         }
 
         Position position = positionRepository.findByCode(positionCode)
@@ -145,7 +139,7 @@ public class InterviewService {
             round.setHasFollowUp(true);
             round.setFollowUpQuestion(evaluation.getFollowUpQuestion());
             session.setUpdatedAt(LocalDateTime.now());
-            mongoTemplate.save(session);
+            saveWithOptimisticLock(session);
             log.info("回答已提交，等待追问: sessionId={}, round={}", sessionId, round.getRoundNumber());
             return session;
         }
@@ -157,12 +151,16 @@ public class InterviewService {
         }
 
         session.setUpdatedAt(LocalDateTime.now());
-        mongoTemplate.save(session);
+        saveWithOptimisticLock(session);
         return session;
     }
 
     public InterviewSession submitFollowUp(String sessionId, Long userId, String answer) {
         InterviewSession session = getSession(sessionId, userId);
+
+        if (!"pending".equals(session.getStatus()) && !"in_progress".equals(session.getStatus())) {
+            throw new IllegalArgumentException("面试已结束");
+        }
 
         InterviewRound round = getCurrentRound(session);
         if (round == null || !round.isHasFollowUp() || round.getFollowUpQuestion() == null) {
@@ -187,7 +185,7 @@ public class InterviewService {
         }
 
         session.setUpdatedAt(LocalDateTime.now());
-        mongoTemplate.save(session);
+        saveWithOptimisticLock(session);
         log.info("追问已回答: sessionId={}, round={}, score={}",
                 sessionId, round.getRoundNumber(), evaluation.getScore());
         return session;
@@ -276,5 +274,14 @@ public class InterviewService {
             result.add(c);
         }
         return result;
+    }
+
+    private void saveWithOptimisticLock(InterviewSession session) {
+        try {
+            mongoTemplate.save(session);
+        } catch (OptimisticLockingFailureException e) {
+            log.warn("并发冲突，面试会话已被其他请求修改: sessionId={}", session.getId());
+            throw new IllegalArgumentException("操作冲突，请重试");
+        }
     }
 }

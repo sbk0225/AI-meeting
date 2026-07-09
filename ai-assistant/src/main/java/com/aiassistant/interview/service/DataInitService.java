@@ -181,7 +181,7 @@ public class DataInitService {
                 createQuestion("如何评估一个设计方案的好坏？", "技术基础",
                         List.of("设计评估", "UI设计"), "ui_designer", "mid"),
 
-                // 通用行为面试题目
+                // 通用行为面试题目（每个职位各一份）
                 createQuestion("请做一个简单的自我介绍。", "行为面试",
                         List.of(), "java_backend", "junior"),
                 createQuestion("你为什么选择这个职位？你对这个职位有什么理解？", "行为面试",
@@ -191,7 +191,73 @@ public class DataInitService {
                 createQuestion("请描述一次你与团队成员协作解决问题的经历。", "行为面试",
                         List.of(), "java_backend", "mid"),
                 createQuestion("你遇到过最大的挑战是什么？如何克服的？", "行为面试",
-                        List.of(), "java_backend", "mid")
+                        List.of(), "java_backend", "mid"),
+
+                createQuestion("请做一个简单的自我介绍。", "行为面试",
+                        List.of(), "frontend", "junior"),
+                createQuestion("你为什么选择前端开发？你对这个方向有什么理解？", "行为面试",
+                        List.of(), "frontend", "junior"),
+                createQuestion("你如何保持技术持续学习？最近在学什么？", "行为面试",
+                        List.of(), "frontend", "junior"),
+                createQuestion("请描述一次你与团队成员协作解决问题的经历。", "行为面试",
+                        List.of(), "frontend", "mid"),
+                createQuestion("你遇到过最大的挑战是什么？如何克服的？", "行为面试",
+                        List.of(), "frontend", "mid"),
+
+                createQuestion("请做一个简单的自我介绍。", "行为面试",
+                        List.of(), "algorithm", "junior"),
+                createQuestion("你为什么选择算法方向？你对这个方向有什么理解？", "行为面试",
+                        List.of(), "algorithm", "junior"),
+                createQuestion("你如何保持技术持续学习？最近在学什么？", "行为面试",
+                        List.of(), "algorithm", "junior"),
+                createQuestion("请描述一次你与团队成员协作解决问题的经历。", "行为面试",
+                        List.of(), "algorithm", "mid"),
+                createQuestion("你遇到过最大的挑战是什么？如何克服的？", "行为面试",
+                        List.of(), "algorithm", "mid"),
+
+                createQuestion("请做一个简单的自我介绍。", "行为面试",
+                        List.of(), "qa", "junior"),
+                createQuestion("你为什么选择测试方向？你对这个职位有什么理解？", "行为面试",
+                        List.of(), "qa", "junior"),
+                createQuestion("你如何保持技术持续学习？最近在学什么？", "行为面试",
+                        List.of(), "qa", "junior"),
+                createQuestion("请描述一次你与团队成员协作解决问题的经历。", "行为面试",
+                        List.of(), "qa", "mid"),
+                createQuestion("你遇到过最大的挑战是什么？如何克服的？", "行为面试",
+                        List.of(), "qa", "mid"),
+
+                createQuestion("请做一个简单的自我介绍。", "行为面试",
+                        List.of(), "devops", "junior"),
+                createQuestion("你为什么选择运维方向？你对这个职位有什么理解？", "行为面试",
+                        List.of(), "devops", "junior"),
+                createQuestion("你如何保持技术持续学习？最近在学什么？", "行为面试",
+                        List.of(), "devops", "junior"),
+                createQuestion("请描述一次你与团队成员协作解决问题的经历。", "行为面试",
+                        List.of(), "devops", "mid"),
+                createQuestion("你遇到过最大的挑战是什么？如何克服的？", "行为面试",
+                        List.of(), "devops", "mid"),
+
+                createQuestion("请做一个简单的自我介绍。", "行为面试",
+                        List.of(), "product", "junior"),
+                createQuestion("你为什么选择产品经理方向？你对这个职位有什么理解？", "行为面试",
+                        List.of(), "product", "junior"),
+                createQuestion("你如何保持对行业趋势的持续关注？最近有什么洞察？", "行为面试",
+                        List.of(), "product", "junior"),
+                createQuestion("请描述一次你与团队成员协作解决问题的经历。", "行为面试",
+                        List.of(), "product", "mid"),
+                createQuestion("你遇到过最大的挑战是什么？如何克服的？", "行为面试",
+                        List.of(), "product", "mid"),
+
+                createQuestion("请做一个简单的自我介绍。", "行为面试",
+                        List.of(), "ui_designer", "junior"),
+                createQuestion("你为什么选择UI设计方向？你对这个职位有什么理解？", "行为面试",
+                        List.of(), "ui_designer", "junior"),
+                createQuestion("你如何保持设计灵感和持续学习？最近在关注什么？", "行为面试",
+                        List.of(), "ui_designer", "junior"),
+                createQuestion("请描述一次你与团队成员协作解决问题的经历。", "行为面试",
+                        List.of(), "ui_designer", "mid"),
+                createQuestion("你遇到过最大的挑战是什么？如何克服的？", "行为面试",
+                        List.of(), "ui_designer", "mid")
         );
 
         questionBankRepository.saveAll(questions);

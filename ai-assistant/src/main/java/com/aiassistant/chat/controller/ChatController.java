@@ -10,7 +10,7 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
 import java.util.List;
@@ -37,9 +37,9 @@ public class ChatController {
         ));
     }
 
-    @Operation(summary = "发送消息(SSE流式)")
+    @Operation(summary = "发送消息")
     @PostMapping(value = "/sessions/{sessionId}/messages", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> sendMessage(@PathVariable String sessionId,
+    public Mono<String> sendMessage(@PathVariable String sessionId,
                                     @RequestBody SendMessageRequest request) {
         long userId = StpUtil.getLoginIdAsLong();
         return chatService.sendMessage(sessionId, userId, request.getContent(), request.getModel());
@@ -52,21 +52,20 @@ public class ChatController {
             @RequestParam(defaultValue = "20") int size) {
         long userId = StpUtil.getLoginIdAsLong();
         List<Conversation> sessions = chatService.getUserSessions(userId, page, size);
+        long total = chatService.countUserSessions(userId);
 
         List<Map<String, Object>> items = sessions.stream().map(s -> {
             Map<String, Object> item = new HashMap<>();
             item.put("session_id", s.getSessionId());
             item.put("title", s.getTitle());
             item.put("type", s.getType());
-            item.put("message_count", s.getMessages().size());
-            item.put("last_message", s.getMessages().isEmpty() ? null
-                    : s.getMessages().get(s.getMessages().size() - 1).getContent());
             item.put("updated_at", s.getUpdatedAt());
             return item;
         }).toList();
 
         return ApiResponse.success(Map.of(
                 "items", items,
+                "total", total,
                 "page", page,
                 "size", size
         ));

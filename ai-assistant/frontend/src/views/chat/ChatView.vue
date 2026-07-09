@@ -21,26 +21,17 @@
 
       <!-- 输入框 -->
       <div class="chat-input-area">
-        <div class="input-container">
-          <el-input
-            v-model="inputText"
-            type="textarea"
-            :rows="2"
-            placeholder="输入你的回答"
-            :disabled="store.sending"
-            @keydown.enter.exact="handleSend"
-          />
-          <div class="send-icon" :class="{ active: inputText.trim() && !store.sending }" @click="handleSend">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M22 2L11 13"/>
-              <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
-            </svg>
-          </div>
-        </div>
+        <ChatInput
+          v-model="inputText"
+          placeholder="输入你的回答"
+          :disabled="store.sending"
+          :sending="store.sending"
+          @submit="handleSend"
+        />
       </div>
     </div>
 
-    <!-- 加载中 -->
+    <!-- 空状态 -->
     <div v-else class="chat-empty">
       <el-icon :size="48" color="#C0C4CC"><ChatDotSquare /></el-icon>
       <h4>正在创建会话...</h4>
@@ -49,9 +40,10 @@
 </template>
 
 <script setup>
-import { ref, nextTick, watch, onMounted } from 'vue'
+import { ref, nextTick, watch, onMounted, onUnmounted } from 'vue'
 import { useChatStore } from '@/stores/chat'
 import { ElMessage } from 'element-plus'
+import ChatInput from '@/components/ChatInput.vue'
 
 const store = useChatStore()
 const inputText = ref('')
@@ -67,22 +59,22 @@ function scrollToBottom() {
 }
 
 watch(() => store.messages.length, scrollToBottom)
-watch(() => store.messages.map(m => m.content).join(''), scrollToBottom)
 
 onMounted(async () => {
+  if (store.activeSessionId) return
+
   await store.fetchSessions()
-  // 如果没有当前活动会话
-  if (!store.activeSessionId) {
-    // 如果有历史记录，选择最近的一个
-    if (store.sessions.length > 0) {
-      const latestSession = store.sessions[0] // 已按更新时间倒序排列
-      await store.selectSession(latestSession.session_id)
-    } else {
-      // 没有历史记录才创建新对话
-      await store.createSession()
-    }
-    scrollToBottom()
+  if (store.sessions.length > 0) {
+    const latestSession = store.sessions[0]
+    await store.selectSession(latestSession.session_id)
+  } else {
+    await store.createSession()
   }
+  scrollToBottom()
+})
+
+onUnmounted(() => {
+  store.cancelStream()
 })
 
 async function handleSend() {
@@ -97,7 +89,7 @@ async function handleSend() {
   try {
     await store.sendMessage(text)
   } catch (e) {
-    ElMessage.error('发送失败: ' + (e.message || '未知错误'))
+    ElMessage.error('发送失败')
   }
 }
 </script>
@@ -114,7 +106,6 @@ async function handleSend() {
   bottom: 0;
 }
 
-/* ===== 聊天主区域 ===== */
 .chat-container {
   flex: 1;
   display: flex;
@@ -194,7 +185,6 @@ async function handleSend() {
   height: 1px;
 }
 
-/* 输入区域 */
 .chat-input-area {
   height: 20vh;
   min-height: 140px;
@@ -208,74 +198,6 @@ async function handleSend() {
   flex-shrink: 0;
 }
 
-.input-container {
-  width: 50%;
-  min-width: 320px;
-  max-width: 600px;
-  position: relative;
-}
-
-.input-container :deep(.el-textarea) {
-  border: 2px solid var(--border-color) !important;
-  border-radius: 24px !important;
-  overflow: hidden;
-}
-
-.input-container :deep(.el-textarea__wrapper) {
-  background: #fff !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 24px !important;
-}
-
-.input-container :deep(.el-textarea__wrapper:hover),
-.input-container :deep(.el-textarea__wrapper.is-focus) {
-  box-shadow: none !important;
-  border-color: var(--el-color-primary);
-}
-
-.input-container :deep(.el-textarea__inner) {
-  background: transparent;
-  border: none;
-  font-size: 14px;
-  line-height: 1.5;
-  padding: 16px 48px 16px 20px;
-  box-shadow: none !important;
-  resize: none;
-  height: 100px;
-}
-
-.input-container :deep(.el-textarea__inner:focus) {
-  box-shadow: none !important;
-}
-
-.send-icon {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #e0e0e0;
-  color: #999;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.2s;
-}
-
-.send-icon.active {
-  background: var(--el-color-primary);
-  color: #fff;
-}
-
-.send-icon.active:hover {
-  background: #0052cc;
-}
-
-/* 空状态 */
 .chat-empty {
   display: flex;
   flex-direction: column;
@@ -288,11 +210,5 @@ async function handleSend() {
 .chat-empty h4 {
   font-size: 16px;
   color: var(--text-primary);
-}
-
-.chat-empty p {
-  font-size: 13px;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
 }
 </style>

@@ -58,8 +58,6 @@ public class AuthService {
         userRepository.save(user);
 
         Map<String, Object> result = new HashMap<>();
-        result.put("token", StpUtil.getTokenValue());
-        result.put("expires_in", StpUtil.getTokenTimeout());
         Map<String, Object> userMap = new HashMap<>();
         userMap.put("id", user.getId());
         userMap.put("username", user.getUsername());
@@ -76,7 +74,6 @@ public class AuthService {
         StpUtil.login(userId);
 
         Map<String, Object> result = new HashMap<>();
-        result.put("token", StpUtil.getTokenValue());
         result.put("expires_in", StpUtil.getTokenTimeout());
 
         log.debug("Token 刷新成功: userId={}", userId);
@@ -87,5 +84,18 @@ public class AuthService {
         long userId = StpUtil.getLoginIdAsLong();
         StpUtil.logout();
         log.info("用户退出登录: userId={}", userId);
+    }
+
+    public Map<String, Object> getCurrentUser() {
+        long userId = StpUtil.getLoginIdAsLong();
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("用户不存在"));
+
+        Map<String, Object> userMap = new HashMap<>();
+        userMap.put("id", user.getId());
+        userMap.put("username", user.getUsername());
+        userMap.put("nickname", user.getNickname());
+        userMap.put("avatar_url", user.getAvatarUrl());
+        return userMap;
     }
 }

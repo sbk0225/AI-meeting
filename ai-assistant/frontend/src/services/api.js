@@ -5,19 +5,8 @@ const http = axios.create({
   baseURL: '/api/v1',
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
 })
-
-// 请求拦截器：自动注入 token
-http.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-    return config
-  },
-  (error) => Promise.reject(error),
-)
 
 // 响应拦截器：统一错误处理
 http.interceptors.response.use(
@@ -34,8 +23,10 @@ http.interceptors.response.use(
       const { status } = error.response
       if (status === 401) {
         ElMessage.error('登录已过期，请重新登录')
-        localStorage.removeItem('token')
-        localStorage.removeItem('user')
+        sessionStorage.removeItem('user')
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login'
+        }
       } else if (status === 429) {
         ElMessage.error('请求过于频繁，请稍后再试')
       } else if (status >= 500) {
@@ -59,6 +50,10 @@ export const authApi = {
 
   logout() {
     return http.post('/auth/logout')
+  },
+
+  me() {
+    return http.get('/auth/me')
   },
 }
 
